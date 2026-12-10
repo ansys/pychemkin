@@ -11,7 +11,7 @@ on:
 
 env:
   DOCUMENTATION_CNAME: 'chemkin.docs.pyansys.com'
-  MAIN_PYTHON_VERSION: '3.10'
+  MAIN_PYTHON_VERSION: '3.11'
   PACKAGE_NAME: 'ansys-chemkin-core'
   PACKAGE_NAMESPACE: 'ansys.chemkin.core'
 
@@ -55,8 +55,6 @@ jobs:
   vulnerabilities:
     name: "Vulnerabilities"
     runs-on: ubuntu-latest
-    env:
-      MAIN_PYTHON_VERSION: '3.11'
     needs: labeler
     permissions:
       contents: read # Read the dependencies and source code of the library
