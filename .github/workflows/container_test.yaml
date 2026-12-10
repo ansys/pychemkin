@@ -62,6 +62,69 @@ jobs:
         password: ${{ secrets.GITHUB_TOKEN }}
       options: --cpus 1 --user root
     steps:
+      - name: Configure compatible shared libraries
+        run: |
+          openssl35_path=""
+          other_openssl_paths=""
+          for library in $(find /usr/local/share/ansys_inc \( -name 'libcrypto.so*' -o -name 'libssl.so*' \) 2>/dev/null | sort -r); do
+            openssl_path=$(dirname "$library")
+            crypto_library=$(find "$openssl_path" -maxdepth 1 \( -name 'libcrypto.so.3' -o -name 'libcrypto.so.3.*' -o -name 'libcrypto.so' \) -print 2>/dev/null | sort -V | head -n 1)
+            ssl_library=$(find "$openssl_path" -maxdepth 1 \( -name 'libssl.so.3' -o -name 'libssl.so.3.*' -o -name 'libssl.so' \) -print 2>/dev/null | sort -V | head -n 1)
+            if [ -n "$crypto_library" ] && [ -n "$ssl_library" ]; then
+              case "$openssl_path" in
+                */openssl/3.5/*)
+                  case ":$openssl35_path:" in
+                    *":$openssl_path:"*) ;;
+                    *) openssl35_path="${openssl35_path:+$openssl35_path:}$openssl_path" ;;
+                  esac
+                  ;;
+                *)
+                  case ":$other_openssl_paths:" in
+                    *":$openssl_path:"*) ;;
+                    *) other_openssl_paths="${other_openssl_paths:+$other_openssl_paths:}$openssl_path" ;;
+                  esac
+                  ;;
+              esac
+            fi
+          done
+          if [ -n "${LD_LIBRARY_PATH:-}" ]; then
+            for existing_path in $(echo "$LD_LIBRARY_PATH" | tr ':' ' '); do
+              case "$existing_path" in
+                */openssl/3.5/*)
+                  crypto_library=$(find "$existing_path" -maxdepth 1 \( -name 'libcrypto.so.3' -o -name 'libcrypto.so.3.*' -o -name 'libcrypto.so' \) -print 2>/dev/null | sort -V | head -n 1)
+                  ssl_library=$(find "$existing_path" -maxdepth 1 \( -name 'libssl.so.3' -o -name 'libssl.so.3.*' -o -name 'libssl.so' \) -print 2>/dev/null | sort -V | head -n 1)
+                  if [ -n "$crypto_library" ] && [ -n "$ssl_library" ]; then
+                    case ":$openssl35_path:" in
+                      *":$existing_path:"*) ;;
+                      *) openssl35_path="${openssl35_path:+$openssl35_path:}$existing_path" ;;
+                    esac
+                  fi
+                  ;;
+              esac
+            done
+          fi
+          if [ -z "$openssl35_path" ] && [ -z "$other_openssl_paths" ]; then
+            echo "No compatible OpenSSL library pair was found" >&2
+            exit 1
+          fi
+          compatible_path="${openssl35_path:+$openssl35_path:}${other_openssl_paths}"
+          compatible_path="${compatible_path%:}"
+          echo "LD_LIBRARY_PATH=$compatible_path" >> "$GITHUB_ENV"
+          selected_openssl_path="${openssl35_path%%:*}"
+          if [ -z "$selected_openssl_path" ]; then
+            selected_openssl_path="${other_openssl_paths%%:*}"
+          fi
+          preload_path="${RUNNER_TEMP:-/tmp}/ansys-openssl-compat"
+          mkdir -p "$preload_path"
+          crypto_library=$(find "$selected_openssl_path" -maxdepth 1 \( -name 'libcrypto.so.3' -o -name 'libcrypto.so.3.*' -o -name 'libcrypto.so' \) -print 2>/dev/null | sort -V | head -n 1)
+          ssl_library=$(find "$selected_openssl_path" -maxdepth 1 \( -name 'libssl.so.3' -o -name 'libssl.so.3.*' -o -name 'libssl.so' \) -print 2>/dev/null | sort -V | head -n 1)
+          if [ -n "$crypto_library" ] && [ -n "$ssl_library" ]; then
+            ln -sfn "$(realpath "$crypto_library")" "$preload_path/libcrypto.so.3"
+            ln -sfn "$(realpath "$ssl_library")" "$preload_path/libssl.so.3"
+            echo "LD_LIBRARY_PATH=$preload_path:$compatible_path" >> "$GITHUB_ENV"
+            echo "LD_PRELOAD=$preload_path/libcrypto.so.3:$preload_path/libssl.so.3" >> "$GITHUB_ENV"
+          fi
+
       - name: Run pytest
         uses: ansys/actions/tests-pytest@f5e1481b9c128197a30d1dc1dfc52b8cd6865555 # v11.1.5
         env:
