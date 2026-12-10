@@ -159,6 +159,8 @@ jobs:
     name: "Test ${{ matrix.python-version }} with ubuntu"
     needs: wheelhouse
     runs-on: ubuntu-latest
+    env:
+      LD_LIBRARY_PATH: ""
     container:
       image: 'ghcr.io/ansys/chemkin@sha256:15d5c47dacce1f2e6e4c68ef924838da10ab2112d736e9d5b73b9f978e5d8989'
       credentials:
