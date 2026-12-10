@@ -159,8 +159,6 @@ jobs:
     name: "Test ${{ matrix.python-version }} with ubuntu"
     needs: wheelhouse
     runs-on: ubuntu-latest
-    env:
-      LD_LIBRARY_PATH: ""
     container:
       image: 'ghcr.io/ansys/chemkin@sha256:15d5c47dacce1f2e6e4c68ef924838da10ab2112d736e9d5b73b9f978e5d8989'
       credentials:
@@ -192,12 +190,6 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-
-      - name: Set compatible shared library paths
-        env:
-          CHEMKIN_OPENSSL_PATH: "/usr/local/share/ansys_inc/v261/reaction/../tp/openssl/3.5/linx64/lib"
-        run: |
-          printf 'LD_LIBRARY_PATH=%s/lib:%s\n' "$pythonLocation" "$CHEMKIN_OPENSSL_PATH" >> "$GITHUB_ENV"
 
       - name: Verify Python HTTPS support
         run: |
