@@ -31,38 +31,14 @@ jobs:
         should-release:
           - ${{ github.event_name == 'push' && contains(github.ref, 'refs/tags') }}
     steps:
-      - name: "Provide unzip on Windows"
+      - name: "Install unzip on Windows"
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $bin = Join-Path $env:RUNNER_TEMP "bin"
-          New-Item -ItemType Directory -Path $bin -Force | Out-Null
-          @'
-          @echo off
-          setlocal
-          set "archive="
-          set "dest="
-          :parse
-          if "%~1"=="" goto extract
-          if /i "%~1"=="-d" (
-            set "dest=%~2"
-            shift
-            shift
-            goto parse
-          )
-          if /i "%~x1"==".zip" if not defined archive set "archive=%~1"
-          shift
-          goto parse
-          :extract
-          if not defined archive exit /b 1
-          if defined dest (
-            "%ProgramFiles%\7-Zip\7z.exe" x -y "-o%dest%" "%archive%"
-          ) else (
-            "%ProgramFiles%\7-Zip\7z.exe" x -y "%archive%"
-          )
-          exit /b %errorlevel%
-          '@ | Set-Content -Encoding Ascii -Path (Join-Path $bin "unzip.cmd")
-          Add-Content -Path $env:GITHUB_PATH -Value $bin
+          choco install unzip -y --no-progress
+          $chocoBin = "C:\ProgramData\chocolatey\bin"
+          Add-Content -Path $env:GITHUB_PATH -Value $chocoBin
+          & "$chocoBin\unzip.exe" -hh | Select-Object -First 1
 
       - name: Build wheelhouse and perform smoke test
         uses: ansys/actions/build-wheelhouse@f5e1481b9c128197a30d1dc1dfc52b8cd6865555 # v11.1.5
