@@ -194,6 +194,8 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Verify Python HTTPS support
+        env:
+          LD_LIBRARY_PATH: "/usr/local/share/ansys_inc/v261/reaction/../tp/openssl/3.5/linx64/lib"
         run: |
           python -c "import ssl; print(ssl.OPENSSL_VERSION)"
 
@@ -207,6 +209,7 @@ jobs:
         env:
           ANSYSLMD_LICENSE_FILE: ${{ format('1055@{0}', secrets.LICENSE_SERVER) }}
           POETRY_VIRTUALENVS_CREATE: 'false'
+          LD_LIBRARY_PATH: "/usr/local/share/ansys_inc/v261/reaction/../tp/openssl/3.5/linx64/lib"
         with:
           python-version: ${{ matrix.python-version }}
           requires-xvfb: false
