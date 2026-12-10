@@ -163,10 +163,28 @@ jobs:
       contents: read # Read the source code of the project
       packages: read # Read the packages in the organization
     steps:
+      - name: Install container SSL prerequisites
+        run: |
+          if command -v apt-get >/dev/null 2>&1; then
+            apt-get update
+            apt-get install -y ca-certificates libssl-dev openssl
+          elif command -v dnf >/dev/null 2>&1; then
+            dnf install -y ca-certificates openssl-libs openssl-devel
+          elif command -v yum >/dev/null 2>&1; then
+            yum install -y ca-certificates openssl-libs openssl-devel
+          else
+            echo "Unsupported package manager for SSL prerequisites" >&2
+            exit 1
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
+
+      - name: Verify Python HTTPS support
+        run: |
+          python -c "import ssl; print(ssl.OPENSSL_VERSION)"
 
       - name: Install test dependencies
         run: |
