@@ -192,14 +192,12 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Configure compatible shared libraries
-        env:
-          CHEMKIN_OPENSSL_PATH: "/usr/local/share/ansys_inc/v261/reaction/../tp/openssl/3.5/linx64/lib"
         run: |
-          if [ ! -f "$CHEMKIN_OPENSSL_PATH/libcrypto.so.3" ] || [ ! -f "$CHEMKIN_OPENSSL_PATH/libssl.so.3" ]; then
-            echo "Chemkin OpenSSL 3.5 libraries are unavailable" >&2
-            exit 1
-          fi
-          compatible_path="$pythonLocation/lib:$CHEMKIN_OPENSSL_PATH"
+          compatible_path="$pythonLocation/lib"
+          for library in $(find /usr/local/share/ansys_inc \( -name libcrypto.so.3 -o -name libssl.so.3 \) 2>/dev/null | sort -r); do
+            openssl_path=$(dirname "$library")
+            compatible_path="$compatible_path:$openssl_path"
+          done
           if [ -n "${LD_LIBRARY_PATH:-}" ]; then
             compatible_path="$compatible_path:$LD_LIBRARY_PATH"
           fi
