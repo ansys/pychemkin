@@ -28,7 +28,7 @@ repos:
   # NOTE: Ruff does not check for python code in some part of the documentation,
   # e.g. python code block, ..., see https://github.com/astral-sh/ruff/issues/8237
   - repo: https://github.com/adamchainz/blacken-docs
-    rev: 1.20.0 # 1.20.0
+    rev: 1.21.0 # 1.20.0
     hooks:
       - id: blacken-docs
         additional_dependencies: [black==26.10.1]
