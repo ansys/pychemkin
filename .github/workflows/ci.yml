@@ -239,7 +239,16 @@ jobs:
           fi
           compatible_path="${openssl35_path:+$openssl35_path:}${other_openssl_paths}"
           compatible_path="${compatible_path%:}"
-          compatible_path="${compatible_path}:$pythonLocation/lib"
+          if [ -n "$openssl35_path" ]; then
+            openssl35_library="${openssl35_path%%:*}"
+            crypto_library=$(find "$openssl35_library" -maxdepth 1 \( -name 'libcrypto.so.3' -o -name 'libcrypto.so.3.*' -o -name 'libcrypto-anss.so.3' -o -name 'libcrypto.so' \) -print 2>/dev/null | sort -V | head -n 1)
+            ssl_library=$(find "$openssl35_library" -maxdepth 1 \( -name 'libssl.so.3' -o -name 'libssl.so.3.*' -o -name 'libssl-anss.so.3' -o -name 'libssl.so' \) -print 2>/dev/null | sort -V | head -n 1)
+            if [ -n "$crypto_library" ] && [ -n "$ssl_library" ]; then
+              ln -sfn "$(realpath "$crypto_library")" "$pythonLocation/lib/libcrypto.so.3"
+              ln -sfn "$(realpath "$ssl_library")" "$pythonLocation/lib/libssl.so.3"
+            fi
+          fi
+          compatible_path="$pythonLocation/lib:${compatible_path}"
           if [ -n "${LD_LIBRARY_PATH:-}" ]; then
             for existing_path in $(echo "$LD_LIBRARY_PATH" | tr ':' ' '); do
               case "$existing_path" in
@@ -249,22 +258,9 @@ jobs:
             done
           fi
           echo "LD_LIBRARY_PATH=$compatible_path" >> "$GITHUB_ENV"
-          if [ -n "$openssl35_path" ]; then
-            openssl35_library="${openssl35_path%%:*}"
-            crypto_library=$(find "$openssl35_library" -maxdepth 1 \( -name 'libcrypto.so.3' -o -name 'libcrypto.so.3.*' -o -name 'libcrypto.so' \) -print 2>/dev/null | sort -V | head -n 1)
-            ssl_library=$(find "$openssl35_library" -maxdepth 1 \( -name 'libssl.so.3' -o -name 'libssl.so.3.*' -o -name 'libssl.so' \) -print 2>/dev/null | sort -V | head -n 1)
-            if [ -n "$crypto_library" ] && [ -n "$ssl_library" ]; then
-              echo "LD_PRELOAD=$(realpath "$crypto_library"):$(realpath "$ssl_library")" >> "$GITHUB_ENV"
-            fi
-          fi
 
       - name: Verify Python HTTPS support
         run: |
-          echo "${LD_PRELOAD:-}" | tr ':' '\n' | while IFS= read -r library; do
-            [ -n "$library" ] || continue
-            ls -l "$library"
-            ldd "$library" || true
-          done
           python -c "import ssl, urllib.request; print(ssl.OPENSSL_VERSION); urllib.request.urlopen('https://pypi.org', timeout=30).read(1)"
 
       - name: Install test dependencies
