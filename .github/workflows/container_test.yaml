@@ -71,12 +71,13 @@ jobs:
           OPENSSL_VERSION: ${{ matrix.openssl-version }}
         run: |
           openssl_archive="openssl-${OPENSSL_VERSION}.tar.gz"
-          openssl_dir="$RUNNER_TEMP/openssl-${OPENSSL_VERSION}"
+          openssl_source="$RUNNER_TEMP/openssl-${OPENSSL_VERSION}"
+          openssl_dir="$RUNNER_TEMP/openssl-${OPENSSL_VERSION}-install"
           curl --fail --location --retry 3 \
             "https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/$openssl_archive" \
             --output "$RUNNER_TEMP/$openssl_archive"
           tar -xzf "$RUNNER_TEMP/$openssl_archive" -C "$RUNNER_TEMP"
-          cd "$RUNNER_TEMP/openssl-${OPENSSL_VERSION}"
+          cd "$openssl_source"
           ./Configure linux-x86_64 --prefix="$openssl_dir" --libdir=lib shared
           make -s -j"$(nproc)"
           make -s install_sw
