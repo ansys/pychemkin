@@ -158,14 +158,14 @@ jobs:
     strategy:
       matrix:
         python-version: ['3.10', '3.11', '3.12']
-        # OpenSSL 3.5 in the container provides the OPENSSL_3.3 symbols needed by Python 3.11+.
+        # OpenSSL 3.5 provides the OPENSSL_3.3 symbols needed by Python 3.11+.
         include:
           - python-version: '3.10'
-            openssl-version: '3.0'
+            openssl-version: '3.0.22'
           - python-version: '3.11'
-            openssl-version: '3.5'
+            openssl-version: '3.5.10'
           - python-version: '3.12'
-            openssl-version: '3.5'
+            openssl-version: '3.5.10'
     permissions:
       contents: read # Read the source code of the project
       packages: read # Read the packages in the organization
@@ -177,10 +177,22 @@ jobs:
 
       - name: Set up OpenSSL for Python ${{ matrix.python-version }}
         run: |
-          openssl_lib="/usr/local/share/ansys_inc/v261/reaction/../tp/openssl/${{ matrix.openssl-version }}/linx64/lib"
+          openssl_archive="openssl-${{ matrix.openssl-version }}.tar.gz"
+          openssl_dir="$RUNNER_TEMP/openssl-${{ matrix.openssl-version }}"
+          curl --fail --location --retry 3 \
+            "https://github.com/openssl/openssl/releases/download/openssl-${{ matrix.openssl-version }}/$openssl_archive" \
+            --output "$RUNNER_TEMP/$openssl_archive"
+          tar -xzf "$RUNNER_TEMP/$openssl_archive" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/openssl-${{ matrix.openssl-version }}"
+          ./Configure linux-x86_64 --prefix="$openssl_dir" --libdir=lib shared
+          make -s -j"$(nproc)"
+          make -s install_sw
+          openssl_lib="$openssl_dir/lib"
+          test -f "$openssl_lib/libssl.so.3"
+          test -f "$openssl_lib/libcrypto.so.3"
           echo "LD_LIBRARY_PATH=$openssl_lib:$LD_LIBRARY_PATH" >> "$GITHUB_ENV"
           export LD_LIBRARY_PATH="$openssl_lib:$LD_LIBRARY_PATH"
-          python -c "import ssl; print(ssl.OPENSSL_VERSION)"
+          python -c "import ssl; print(ssl.OPENSSL_VERSION); assert ssl.OPENSSL_VERSION.startswith('OpenSSL ${{ matrix.openssl-version }} ')"
 
       - name: Install test dependencies
         run: |
