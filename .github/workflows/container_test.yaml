@@ -116,7 +116,11 @@ jobs:
           echo "LD_LIBRARY_PATH=$compatible_path" >> "$GITHUB_ENV"
           if [ -n "$openssl35_path" ]; then
             openssl35_library="${openssl35_path%%:*}"
-            echo "LD_PRELOAD=$openssl35_library/libcrypto.so.3:$openssl35_library/libssl.so.3" >> "$GITHUB_ENV"
+            crypto_library=$(find "$openssl35_library" -maxdepth 1 \( -name 'libcrypto.so.3' -o -name 'libcrypto.so.3.*' -o -name 'libcrypto.so' \) -print 2>/dev/null | sort -V | head -n 1)
+            ssl_library=$(find "$openssl35_library" -maxdepth 1 \( -name 'libssl.so.3' -o -name 'libssl.so.3.*' -o -name 'libssl.so' \) -print 2>/dev/null | sort -V | head -n 1)
+            if [ -n "$crypto_library" ] && [ -n "$ssl_library" ]; then
+              echo "LD_PRELOAD=$(realpath "$crypto_library"):$(realpath "$ssl_library")" >> "$GITHUB_ENV"
+            fi
           fi
 
       - name: Run pytest
