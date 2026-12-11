@@ -53,6 +53,7 @@ jobs:
     needs: wheelhouse
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ['3.9', '3.10', '3.11', '3.12']
     container:
@@ -110,7 +111,7 @@ jobs:
           compatible_path="${openssl35_path:+$openssl35_path:}${other_openssl_paths}"
           compatible_path="${compatible_path%:}"
           if [ -n "${pythonLocation:-}" ]; then
-            compatible_path="${pythonLocation}/lib:${compatible_path}"
+            compatible_path="${compatible_path}:${pythonLocation}/lib"
           fi
           echo "LD_LIBRARY_PATH=$compatible_path" >> "$GITHUB_ENV"
 

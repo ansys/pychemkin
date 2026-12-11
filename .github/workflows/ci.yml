@@ -166,6 +166,7 @@ jobs:
         password: ${{ secrets.GITHUB_TOKEN }}
       options: --cpus 1 --user root
     strategy:
+      fail-fast: false
       matrix:
         python-version: ['3.10', '3.11', '3.12']
     permissions:
@@ -238,7 +239,7 @@ jobs:
           fi
           compatible_path="${openssl35_path:+$openssl35_path:}${other_openssl_paths}"
           compatible_path="${compatible_path%:}"
-          compatible_path="$pythonLocation/lib:${compatible_path}"
+          compatible_path="${compatible_path}:$pythonLocation/lib"
           if [ -n "${LD_LIBRARY_PATH:-}" ]; then
             for existing_path in $(echo "$LD_LIBRARY_PATH" | tr ':' ' '); do
               case "$existing_path" in
@@ -251,7 +252,8 @@ jobs:
 
       - name: Verify Python HTTPS support
         run: |
-          python -c "import ssl; print(ssl.OPENSSL_VERSION)"
+          ldd "$(python -c 'import _ssl; print(_ssl.__file__)')" | grep -E 'lib(ssl|crypto)' || true
+          python -c "import ssl, urllib.request; print(ssl.OPENSSL_VERSION); urllib.request.urlopen('https://pypi.org', timeout=30).read(1)"
 
       - name: Install test dependencies
         run: |
