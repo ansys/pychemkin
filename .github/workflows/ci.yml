@@ -140,6 +140,9 @@ jobs:
         should-release:
           - ${{ github.event_name == 'push' && contains(github.ref, 'refs/tags') }}
     steps:
+      - name: Install unzip for SBOM generation
+        run: choco install unzip --yes --no-progress
+
       - uses: ansys/actions/build-wheelhouse@f5e1481b9c128197a30d1dc1dfc52b8cd6865555 # v11.1.5
         with:
           library-name: ${{ env.PACKAGE_NAME }}
@@ -159,6 +162,14 @@ jobs:
     strategy:
       matrix:
         python-version: ['3.10', '3.11', '3.12']
+        # OpenSSL 3.5 provides the OPENSSL_3.3 symbols needed by Python 3.11+.
+        include:
+          - python-version: '3.10'
+            openssl-version: '3.0.22'
+          - python-version: '3.11'
+            openssl-version: '3.5.10'
+          - python-version: '3.12'
+            openssl-version: '3.5.10'
     permissions:
       contents: read # Read the source code of the project
       packages: read # Read the packages in the organization
@@ -167,6 +178,28 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
+
+      - name: Set up OpenSSL for Python ${{ matrix.python-version }}
+        env:
+          OPENSSL_VERSION: ${{ matrix.openssl-version }}
+        run: |
+          openssl_archive="openssl-${OPENSSL_VERSION}.tar.gz"
+          openssl_source="$RUNNER_TEMP/openssl-${OPENSSL_VERSION}"
+          openssl_dir="$RUNNER_TEMP/openssl-${OPENSSL_VERSION}-install"
+          curl --fail --location --retry 3 \
+            "https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/$openssl_archive" \
+            --output "$RUNNER_TEMP/$openssl_archive"
+          tar -xzf "$RUNNER_TEMP/$openssl_archive" -C "$RUNNER_TEMP"
+          cd "$openssl_source"
+          ./Configure linux-x86_64 --prefix="$openssl_dir" --libdir=lib shared
+          make -s -j"$(nproc)"
+          make -s install_sw
+          openssl_lib="$openssl_dir/lib"
+          test -f "$openssl_lib/libssl.so.3"
+          test -f "$openssl_lib/libcrypto.so.3"
+          echo "LD_LIBRARY_PATH=$openssl_lib:$LD_LIBRARY_PATH" >> "$GITHUB_ENV"
+          export LD_LIBRARY_PATH="$openssl_lib:$LD_LIBRARY_PATH"
+          python -c 'import os, ssl; print(ssl.OPENSSL_VERSION); assert ssl.OPENSSL_VERSION.startswith("OpenSSL " + os.environ["OPENSSL_VERSION"] + " ")'
 
       - name: Install test dependencies
         run: |
