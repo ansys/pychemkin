@@ -21,6 +21,7 @@ classifiers = [
     "Natural Language :: English",
 ]
 dependencies = [
+    "setuptools>=84.1.0",
     "matplotlib>=3.10.8",
     "numpy>=1.14.0,<3.0.0",
     "pyyaml>=6.0",
