@@ -263,7 +263,6 @@ jobs:
           echo "${LD_PRELOAD:-}" | tr ':' '\n' | while IFS= read -r library; do
             [ -n "$library" ] || continue
             ls -l "$library"
-            file "$library"
             ldd "$library" || true
           done
           python -c "import ssl, urllib.request; print(ssl.OPENSSL_VERSION); urllib.request.urlopen('https://pypi.org', timeout=30).read(1)"
