@@ -46,6 +46,16 @@ jobs:
     strategy:
       matrix:
         python-version: ['3.9', '3.10', '3.11', '3.12']
+        # OpenSSL 3.5 in the container provides the OPENSSL_3.3 symbols needed by Python 3.11+.
+        include:
+          - python-version: '3.9'
+            openssl-version: '3.0'
+          - python-version: '3.10'
+            openssl-version: '3.0'
+          - python-version: '3.11'
+            openssl-version: '3.5'
+          - python-version: '3.12'
+            openssl-version: '3.5'
     container:
       image: 'ghcr.io/ansys/chemkin@sha256:d2d01a93d656b21398bd741288ccb1ad27dbb25155da89c875e538113dbf96bf'
       credentials:
@@ -53,6 +63,10 @@ jobs:
         password: ${{ secrets.GITHUB_TOKEN }}
       options: --cpus 1 --user root
     steps:
+      - name: Set up OpenSSL for Python ${{ matrix.python-version }}
+        run: |
+          echo "LD_LIBRARY_PATH=/usr/local/share/ansys_inc/v261/reaction/../tp/openssl/${{ matrix.openssl-version }}/linx64/lib:$LD_LIBRARY_PATH" >> "$GITHUB_ENV"
+
       - name: Run pytest
         uses: ansys/actions/tests-pytest@f5e1481b9c128197a30d1dc1dfc52b8cd6865555 # v11.1.5
         env:
