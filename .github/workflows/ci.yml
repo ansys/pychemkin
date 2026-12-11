@@ -256,6 +256,16 @@ jobs:
 
       - name: Verify Python HTTPS support
         run: |
+          openssl35_library="${LD_PRELOAD%%:*}"
+          openssl35_library="${openssl35_library%/libcrypto.so.3}"
+          if [ -n "$openssl35_library" ] && [ -d "$openssl35_library" ]; then
+            ls -l "$openssl35_library"/libcrypto.so.3 "$openssl35_library"/libssl.so.3
+            readlink -f "$openssl35_library"/libcrypto.so.3
+            readlink -f "$openssl35_library"/libssl.so.3
+            file "$openssl35_library"/libcrypto.so.3 "$openssl35_library"/libssl.so.3
+            ldd "$openssl35_library"/libcrypto.so.3 || true
+            ldd "$openssl35_library"/libssl.so.3 || true
+          fi
           ldd "$(python -c 'import _ssl; print(_ssl.__file__)')" | grep -E 'lib(ssl|crypto)' || true
           python -c "import ssl, urllib.request; print(ssl.OPENSSL_VERSION); urllib.request.urlopen('https://pypi.org', timeout=30).read(1)"
 
