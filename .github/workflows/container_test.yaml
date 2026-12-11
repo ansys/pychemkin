@@ -109,21 +109,10 @@ jobs:
           fi
           compatible_path="${openssl35_path:+$openssl35_path:}${other_openssl_paths}"
           compatible_path="${compatible_path%:}"
+          if [ -n "${pythonLocation:-}" ]; then
+            compatible_path="${pythonLocation}/lib:${compatible_path}"
+          fi
           echo "LD_LIBRARY_PATH=$compatible_path" >> "$GITHUB_ENV"
-          selected_openssl_path="${openssl35_path%%:*}"
-          if [ -z "$selected_openssl_path" ]; then
-            selected_openssl_path="${other_openssl_paths%%:*}"
-          fi
-          preload_path="${RUNNER_TEMP:-/tmp}/ansys-openssl-compat"
-          mkdir -p "$preload_path"
-          crypto_library=$(find "$selected_openssl_path" -maxdepth 1 \( -name 'libcrypto.so.3' -o -name 'libcrypto.so.3.*' -o -name 'libcrypto.so' \) -print 2>/dev/null | sort -V | head -n 1)
-          ssl_library=$(find "$selected_openssl_path" -maxdepth 1 \( -name 'libssl.so.3' -o -name 'libssl.so.3.*' -o -name 'libssl.so' \) -print 2>/dev/null | sort -V | head -n 1)
-          if [ -n "$crypto_library" ] && [ -n "$ssl_library" ]; then
-            ln -sfn "$(realpath "$crypto_library")" "$preload_path/libcrypto.so.3"
-            ln -sfn "$(realpath "$ssl_library")" "$preload_path/libssl.so.3"
-            echo "LD_LIBRARY_PATH=$preload_path:$compatible_path" >> "$GITHUB_ENV"
-            echo "LD_PRELOAD=$preload_path/libcrypto.so.3:$preload_path/libssl.so.3" >> "$GITHUB_ENV"
-          fi
 
       - name: Run pytest
         uses: ansys/actions/tests-pytest@f5e1481b9c128197a30d1dc1dfc52b8cd6865555 # v11.1.5
