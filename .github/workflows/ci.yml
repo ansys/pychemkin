@@ -249,6 +249,10 @@ jobs:
             done
           fi
           echo "LD_LIBRARY_PATH=$compatible_path" >> "$GITHUB_ENV"
+          if [ -n "$openssl35_path" ]; then
+            openssl35_library="${openssl35_path%%:*}"
+            echo "LD_PRELOAD=$openssl35_library/libcrypto.so.3:$openssl35_library/libssl.so.3" >> "$GITHUB_ENV"
+          fi
 
       - name: Verify Python HTTPS support
         run: |

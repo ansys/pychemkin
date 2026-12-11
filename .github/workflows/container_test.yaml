@@ -114,6 +114,10 @@ jobs:
             compatible_path="${compatible_path}:${pythonLocation}/lib"
           fi
           echo "LD_LIBRARY_PATH=$compatible_path" >> "$GITHUB_ENV"
+          if [ -n "$openssl35_path" ]; then
+            openssl35_library="${openssl35_path%%:*}"
+            echo "LD_PRELOAD=$openssl35_library/libcrypto.so.3:$openssl35_library/libssl.so.3" >> "$GITHUB_ENV"
+          fi
 
       - name: Run pytest
         uses: ansys/actions/tests-pytest@f5e1481b9c128197a30d1dc1dfc52b8cd6865555 # v11.1.5
