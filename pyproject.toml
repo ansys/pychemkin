@@ -35,7 +35,7 @@ doc = [
     "Pillow>=13.0.0",
     "PyGitHub==2.11.0",
     "ansys-sphinx-theme==1.9.0",
-    "jupytext==1.19.7",
+    "jupytext==1.19.8",
     "nbsphinx==0.9.8",
     "notebook==7.6.6",
     "numpydoc==1.11.0",
