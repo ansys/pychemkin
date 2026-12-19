@@ -158,8 +158,7 @@ if ierror == 0:
 else:
     print(Color.RED + ">>> preprocess failed!", end=Color.END)
     exit()
-#
-exit()
+
 # set pressure & temperature condition
 thispressure = ck.P_ATM
 thistemperature = 298.15
@@ -223,12 +222,12 @@ for f in fuels:
     h_burned = burned.hml() / burned.wtm
     # get total fuel mass fraction
     fmass = 0.0e0
-    bmassfrac = unburned.Y
+    bmassfrac = unburned.y
     for i in range(MyGasMech.kk):
         if i != oxy_index:
             fmass += bmassfrac[i]
     # water vapor mass fraction in the urned mixture
-    wmass = burned.Y[watervapor_index]
+    wmass = burned.y[watervapor_index]
     #
     if np.isclose(fmass, 0.0, atol=1.0e-10):
         # no fuel species exists in the unburned mixture

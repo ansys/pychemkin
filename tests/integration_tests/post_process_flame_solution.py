@@ -188,7 +188,7 @@ ax2.tick_params(axis="y", labelcolor=color2)
 plt.savefig("plot_post_process_flame.png", bbox_inches="tight")
 
 # return results for comparisons
-resultfile = Path(current_dir) / "flame_post_process.results"
+resultfile = Path(current_dir) / "flame_post_process.result"
 results = {}
 results["state-distance"] = distance.to_numpy(dtype=float, copy=False)
 results["species-volume_fraction"] = soln_profile_1.to_numpy(dtype=float, copy=False)

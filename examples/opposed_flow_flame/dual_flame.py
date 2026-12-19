@@ -67,13 +67,14 @@ a fuel-rich premixed flame and a diffusion flame, situated in the space between
 the two inlets. The computed temperature profile does not appear to show two distinct
 flame zones. However, by plotting profile of radicals such as NO\ :sub:`2`\ ,
 the locations of the two flame fronts are clearly marked. The species and temperature
-gradients between the two flames indicate the two flames support each other by exchanging
-reactants and heat. If you plot the hydrogen cyanide (HCN) profile, you would see that
-the rich premixed flame can produce NOx through the Fenimore route (prompt NOx);
-while the oxygen atom (O) profile would further reveal that, while both flames form
-thermal NOx (Zeldovich route) , most of the thermal NOx is likely emitted from
-the diffusion flame. The nitrogen dioxide (NO\ :sub:`2`\ ) formed in the flames will
-convert to nitric oxide (NO) in the hot zone sandwiched by the two flames.
+gradients between the two flames indicate the two flames support each other by
+exchanging reactants and heat. If you plot the hydrogen cyanide (HCN) profile,
+you would see that the rich premixed flame can produce NOx through the Fenimore route
+(prompt NOx); while the oxygen atom (O) profile would further reveal that,
+while both flames form thermal NOx (Zeldovich route) , most of the thermal NOx is
+likely emitted from the diffusion flame. The nitrogen dioxide (NO\ :sub:`2`\ ) formed
+in the flames will convert to nitric oxide (NO) in the hot zone sandwiched by
+the two flames.
 
 Since the transport processes are critical for flame calculations,
 the *transport data* must be included in the mechanism
@@ -288,6 +289,7 @@ dual_flame.set_solution_quality(gradient=0.1, curvature=0.3)
 
 # use the mixture averaged formulism to evaluate the mixture transport properties
 dual_flame.use_mixture_averaged_transport()
+# dual_flame.use_multicomponent_transport()
 # do NOT include the thermal diffusion effect
 dual_flame.use_thermal_diffusion(mode=False)
 

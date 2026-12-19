@@ -58,13 +58,13 @@ ierror = MyMech.preprocess()
 # create the fuel mixture
 fuel = ck.Mixture(MyMech)
 # set mole fraction
-fuel.X = [("CH4", 0.8), ("C2H6", 0.2)]
+fuel.x = [("CH4", 0.8), ("C2H6", 0.2)]
 fuel.temperature = 290.0
 fuel.pressure = 40.0 * ck.P_ATM
 # create the air mixture
 air = ck.Mixture(MyMech)
 # set mass fraction
-air.X = [("O2", 0.21), ("N2", 0.79)]
+air.x = [("O2", 0.21), ("N2", 0.79)]
 air.temperature = fuel.temperature
 air.pressure = fuel.pressure
 # create the initial mixture
