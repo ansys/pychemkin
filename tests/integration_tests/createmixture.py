@@ -73,16 +73,16 @@ premixed.temperature = 500.0
 # molar composition of the mixture
 mixture_recipe = [("CH4", 0.08), ("N2", 0.6), ("O2", 0.2), ("H2O", 0.12)]
 # set mixture mole fractions
-premixed.X = mixture_recipe
+premixed.x = mixture_recipe
 # find the mixture mean molecular mass
 print(f"mean molecular mass = {premixed.wtm:f} gm/mole")
 print("=" * 40)
 # convert automatically to mass fractions
 print("mixture mass fractions (raw data):")
-print(str(premixed.Y))
+print(str(premixed.y))
 # switch back to mole fractions
 print("\nmixture mole fractions (raw data):")
-print(str(premixed.X))
+print(str(premixed.x))
 print("\nformatted mixture composition output:")
 print("=" * 40)
 premixed.list_composition(mode="mole")
