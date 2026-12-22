@@ -244,7 +244,7 @@ flatflame.end_position = 1.2
 flatflame.set_max_adaptive_points(10)
 # set the maximum values of the gradient and
 # the curvature of the solution profiles (optional)
-flatflame.set_solution_quality(gradient=0.1, curvature=0.1)
+flatflame.set_solution_quality(gradient=0.05, curvature=0.1)
 
 #################################
 # Set transport property options
@@ -262,8 +262,10 @@ flatflame.set_solution_quality(gradient=0.1, curvature=0.1)
 # the same transport properties.
 #
 
-# use the mixture averaged method to evaluate the mixture transport properties
-flatflame.use_mixture_averaged_transport()
+# use the multi-component method to evaluate the mixture transport properties
+flatflame.use_multicomponent_transport()
+# default transport properties are mixture averaged
+# flatflame.use_mixture_averaged_transport()
 
 #########################################
 # Set species composition boundary option
@@ -309,27 +311,6 @@ status = flatflame.run()
 if status != 0:
     print(Color.RED + "Failed to solve the reactor network." + Color.END)
     exit()
-
-# get the number of solution grid points
-solutionpoints = flatflame.get_solution_size()
-print(f"Number of solution points = {solutionpoints}.")
-
-#################################
-# Refine the solution profiles
-# ===============================
-# When the simulation is hard to converge in one go, you can use a number
-# of continuations to gradually get to the solution of the intended condition.
-# For example, you can get to the solution of a very fuel-lean mixture by
-# starting with a slightly fuel-rich mixture flame and use
-# the ``continuation()`` method to run the more difficult fuel-lean case from
-# the converged solution.
-#
-
-# tightening the convergence criteria
-flatflame.set_solution_quality(gradient=0.05, curvature=0.1)
-
-# restart the flame simulation by continuation
-flatflame.continuation()
 
 # compute the total runtime
 runtime = time.time() - start_time

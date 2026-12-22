@@ -513,50 +513,6 @@ class OpposedFlame(Flame):
 
         return ret_val
 
-    def continuation(self) -> int:
-        """Perform a continuation run."""
-        """
-        Perform a continuation run after the original flame simulation is
-        completed successfully.
-
-        Returns
-        -------
-            Error code: integer
-        """
-        # check if the model is already run once
-        status = self.getrunstatus(mode="silent")
-        if status == -100:
-            msg = [Color.MAGENTA, "please run the flame simulation first.", Color.END]
-            log_warning_message(msg)
-            exit()
-        elif status != 0:
-            msg = [
-                Color.PURPLE,
-                "simulation was failed.\n",
-                Color.SPACEx6,
-                "please correct the error(s) and rerun the flame simulation.",
-                Color.END,
-            ]
-            log_error_message(msg)
-            exit()
-        # insert the continuation keyword
-        key_continue = bytes("CNTN", "utf-8")
-        this_value = c_double(0.0)
-        ierr = chemkin_wrapper.chemkin.KINOppdif_SetParameter(key_continue, this_value)
-        status += ierr
-        if status == 0:
-            msg = [
-                Color.YELLOW,
-                "continuation run starting...",
-                Color.END,
-            ]
-            log_info_message(msg)
-            # run the model
-            ierr = self.run()
-            status += ierr
-        #
-        return status
-
     def get_solution_size(self) -> int:
         """Get the number of solution points."""
         """
