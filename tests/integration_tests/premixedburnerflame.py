@@ -150,7 +150,7 @@ flatflame.end_position = 1.2
 flatflame.set_max_adaptive_points(10)
 # set the maximum values of the grdient and the curvature
 # of the solution profiles (optional)
-flatflame.set_solution_quality(gradient=0.1, curvature=0.1)
+flatflame.set_solution_quality(gradient=0.05, curvature=0.1)
 
 # use the mixture average formulism to evaluate the mixture transport properties
 flatflame.use_mixture_averaged_transport()
@@ -172,16 +172,6 @@ status = flatflame.run()
 if status != 0:
     print(Color.RED + "failed to solve the reactor network!" + Color.END)
     exit()
-
-# get the number of solution grid points
-solutionpoints = flatflame.get_solution_size()
-print(f"number of solution points = {solutionpoints}")
-
-# tightening the converge criteria
-flatflame.set_solution_quality(gradient=0.05, curvature=0.1)
-
-# re-start the flame simulation by continuation
-flatflame.continuation()
 
 # compute the total runtime
 runtime = time.time() - start_time
