@@ -146,6 +146,50 @@ class OpposedFlame(Flame):
             ]
             error_and_exit(msg)
 
+    def update_fuel_inlet(self, fuel_stream: Stream):
+        """Update the properties of the fuel stream."""
+        """
+        Update the properties of the fuel side inlet.
+
+        Parameters
+        ----------
+            fuel_stream: Stream object
+                fuel-side inlet stream
+        """
+        if self.fuelstream is None:
+            msg = [Color.RED, "the fuel-side stream is not defined.", Color.END]
+            error_and_exit(msg)
+        if not isinstance(fuel_stream, Stream):
+            msg = [Color.RED, "the argument must be a Stream object", Color.END]
+            critical_and_exit(msg)
+        self.fuelstream = fuel_stream._clone()
+        if self.fuelstream.label is None:
+            self.fuelstream.label = "FUEL"
+        if not self.fuelstream._haveflowarea:
+            self.fuelstream.flowarea = 1.0  # [cm2]
+
+    def update_oxidizer_inlet(self, oxid_stream: Stream):
+        """Update the properties of the oxidizer stream."""
+        """
+        Update the properties of the oxidizer side inlet.
+
+        Parameters
+        ----------
+            oxid_stream: Stream object
+                oxidizer-side inlet stream
+        """
+        if self.oxidstream is None:
+            msg = [Color.RED, "the oxidizer-side stream is not defined.", Color.END]
+            error_and_exit(msg)
+        if not isinstance(oxid_stream, Stream):
+            msg = [Color.RED, "the argument must be a Stream object", Color.END]
+            critical_and_exit(msg)
+        self.oxidstream = oxid_stream._clone()
+        if self.oxidstream.label is None:
+            self.oxidstream.label = "OXIDIZER"
+        if not self.oxidstream._haveflowarea:
+            self.oxidstream.flowarea = 1.0  # [cm2]
+
     def lump_diffusion_imbalance(self, mode: bool = True):
         """Lump species mass balance uncertainty to the last species."""
         """

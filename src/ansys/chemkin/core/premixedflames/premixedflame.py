@@ -103,6 +103,26 @@ class PremixedFlame(Flame):
         _ = extinlet
         error_and_exit(msg)
 
+    def update_inlet(self, fuel_stream: Stream):
+        """Update the properties of the inlet stream."""
+        """
+        Update the properties of the inlet stream for the premixed flame model.
+
+        Parameters
+        ----------
+            fuel_stream: Stream object
+                inlet stream
+        """
+        if not isinstance(fuel_stream, Stream):
+            msg = [Color.RED, "the argument must be a Stream object", Color.END]
+            critical_and_exit(msg)
+        self.inlet = fuel_stream._clone()
+        if not self.inlet._haveflowarea:
+            self.inlet.flowarea = 1.0  # [cm2]
+        # mass flow rate [g/sec]
+        # constant
+        self._final_mass_flow_rate = -1.0
+
     def unburnt_temperature(self, temperature: float):
         """Set the unburnt fuel-oxidizer gas temperature."""
         """
