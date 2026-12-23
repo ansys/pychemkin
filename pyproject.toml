@@ -58,7 +58,7 @@ tests = [
     "pytest-mock==3.17.0",
     "pytest==9.2.0",
     "requests==2.34.2",
-    "urllib3==2.8.0",
+    "urllib3==2.8.1",
     "usd-core==26.8",
 ]
 vulnerabilities = [
