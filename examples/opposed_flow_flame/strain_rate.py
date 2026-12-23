@@ -104,9 +104,9 @@ if ierror != 0:
     print(f"       Error code = {ierror}")
     exit()
 
-#########################################################################
+##########################################################################
 # Set up the opposed-flow inlet streams for the diffusion flame simulation
-# =======================================================================
+# ========================================================================
 # The opposed-flow flame has two opposing inlet streams separated by a small gap.
 # Conventionally the "fuel" inlet is located at x = 0, and the "oxidizer" inlet
 # is at the opposite end of the separation (in reality the nozzles are
