@@ -33,6 +33,7 @@ from ansys.chemkin.core import chemkin_wrapper
 from ansys.chemkin.core.chemistry import (
     check_chemistryset,
     chemistryset_initialized,
+    chemkin_version,
     force_activate_chemistryset,
     verify_version,
 )
@@ -363,6 +364,27 @@ class OpposedFlame(Flame):
             log_error_message(msg)
         return ierr
 
+    def set_inlet_vel_gradient(self, inlet_label: str, vel_gradient: float) -> None:
+        """Set the inlet velocity gradient for a specified inlet."""
+        dudx = c_double(vel_gradient)
+        if inlet_label == "FUEL":
+            ierr = chemkin_wrapper.chemkin.KINOppdif_SetFuelInletdUdx(dudx)
+        elif inlet_label == "OXID":
+            ierr = chemkin_wrapper.chemkin.KINOppdif_SetOxidInletdUdx(dudx)
+        else:
+            ierr = 0
+            msg = [Color.PURPLE, "invalid inlet label: ", inlet_label, Color.END]
+            log_error_message(msg)
+        if ierr != 0:
+            msg = [
+                Color.PURPLE,
+                "failed to set inlet velocity gradient for ",
+                inlet_label,
+                ".",
+                Color.END,
+            ]
+            log_error_message(msg)
+
     def __run_model(self) -> int:
         """Run the opposed-flow flame model."""
         """
@@ -402,14 +424,14 @@ class OpposedFlame(Flame):
         # set inlets
         # fuel stream
         ierr = self.set_inlet_keywords(inlet=self.fuelstream)
-        if self.fuelstream.velocity_gradient > 0.0:
-            tag = "AINL " + self.fuelstream.label
-            self.setkeyword(tag, self.fuelstream.velocity_gradient)
+        if chemkin_version() >= 272:
+            if abs(self.fuelstream.velocity_gradient) > 0.0:
+                self.set_inlet_vel_gradient("FUEL", self.fuelstream.velocity_gradient)
         # oxidizer stream
         ierr = self.set_inlet_keywords(inlet=self.oxidstream)
-        if self.oxidstream.velocity_gradient > 0.0:
-            tag = "AINL " + self.oxidstream.label
-            self.setkeyword(tag, self.oxidstream.velocity_gradient)
+        if chemkin_version() >= 272:
+            if abs(self.oxidstream.velocity_gradient) > 0.0:
+                self.set_inlet_vel_gradient("OXID", self.oxidstream.velocity_gradient)
         if ierr == 0:
             # set additional keywords
             self.set_ss_solver_keywords()

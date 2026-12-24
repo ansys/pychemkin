@@ -611,11 +611,6 @@ class Stream(Mixture):
         :return: None
 
         """
-        validate_minimum_value(
-            value=velgrad,
-            minimum=np.finfo(float).eps,
-            message="invalid inlet radial velocity spreading rate value.",
-        )
         # set velocity gradient
         self._velgrad = velgrad
 

@@ -1103,6 +1103,16 @@ chemkin.KINOppdif_SetInlet.argtypes = [
     ctypes.POINTER(ctypes.c_double),
     ctypes.POINTER(ctypes.c_int),
 ]
+if _ansys_ver >= 272:
+    chemkin.KINOppdif_SetFuelInletdUdx.restype = ctypes.c_int
+    chemkin.KINOppdif_SetFuelInletdUdx.argtypes = [
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    chemkin.KINOppdif_SetOxidInletdUdx.restype = ctypes.c_int
+    chemkin.KINOppdif_SetOxidInletdUdx.argtypes = [
+        ctypes.POINTER(ctypes.c_double),
+    ]
+
 chemkin.KINOppdif_SetStagWallTemp.restype = ctypes.c_int
 chemkin.KINOppdif_SetStagWallTemp.argtypes = [
     ctypes.POINTER(ctypes.c_double),
