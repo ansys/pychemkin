@@ -22,7 +22,8 @@
 
 """Utilities for combustible fuel-oxidizer mixture configurations."""
 
-from ctypes import Union, c_int
+from ctypes import c_int
+from typing import Union
 
 import numpy as np
 
@@ -150,8 +151,8 @@ class FuelOxidSystem:
                 ]
                 error_and_exit(msg)
         #
-        self.beta_f: Union[None, float] = None
-        self.beta_o: Union[None, float] = None
+        self.beta_f: Union[float, None] = None
+        self.beta_o: Union[float, None] = None
 
     def get_mole_frac_equivalence_ratio(self, equivalenceratio: float) -> np.ndarray:
         """Calculate the mole fractions of the fuel-oxidizer mixture.
