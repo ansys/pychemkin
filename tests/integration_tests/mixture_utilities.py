@@ -141,7 +141,7 @@ combustible_system = mixutil.FuelOxidSystem(
 ##############################################################
 # Use combustion mixture utilities to create premixed mixtures
 # ============================================================
-# Once the fuel-oxidizer mixture system is instatiated, you can use those mixture
+# Once the fuel-oxidizer mixture system is instantiated, you can use those mixture
 # utilities provided by the object to create premixed mixtures in different ways.
 # You can create a combustible mixture by the equivalence ratio or by the
 # oxidizer/fuel mass ratio. You can calculate the mixture fraction value of the
