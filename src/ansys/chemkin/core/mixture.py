@@ -2517,7 +2517,7 @@ class Mixture:
         else:
             msg = [
                 Color.PURPLE,
-                "failed to find the stoichiometric coefficients.",
+                "failed to find the stoichiometric composition.",
                 Color.END,
             ]
             log_error_message(msg)

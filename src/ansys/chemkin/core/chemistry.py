@@ -1331,6 +1331,23 @@ class Chemistry(SurfaceChemistryMixin):
             self.esymbol[:] = self._elements
         return self.esymbol
 
+    def get_elemindex(self, elemname: str) -> int:
+        """Get index of the element."""
+        """
+        Get element index corresponding to the given element symbol.
+
+        Returns
+        -------
+            elemindex: integer
+                index of the given element symbol in the mechanism
+
+        """
+        elemindex = self._elements.get(elemname, -1)
+        if elemindex < 0:
+            msg = [Color.PURPLE, "element symbol not found:", elemname, Color.END]
+            error_and_exit(msg)
+        return elemindex
+
     def get_specindex(self, specname: str) -> int:
         """Get global index of the gas species."""
         """
