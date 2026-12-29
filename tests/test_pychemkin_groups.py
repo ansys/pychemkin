@@ -79,6 +79,7 @@ class TestClassUtilities:
         "diffusionvelocity",
         "mixing_IEM",
         "post_process_flame_solution",
+        "mixture_utilities",
     ]
 
     @pytest.mark.parametrize("test_file", utility_list)
