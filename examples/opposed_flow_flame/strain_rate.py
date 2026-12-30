@@ -53,6 +53,7 @@ import numpy as np
 
 import ansys.chemkin.core as ck  # Chemkin
 from ansys.chemkin.core import Color
+import ansys.chemkin.core.combustion_mixture_utilities as mixutil
 
 # Chemkin 1-D opposed-flow flame model (steady-state)
 from ansys.chemkin.core.diffusionflames.opposedflowflame import OpposedFlame as Flame
@@ -142,6 +143,17 @@ air.pressure = fuel.pressure
 air.temperature = fuel.temperature
 # oxidizer inlet velocity [cm/sec]
 air.velocity = 16.0
+
+###############################
+# Set up a fuel-oxidizer system
+# =============================
+# Instantiate the fuel-oxidizer system to calculate the mixture fraction
+# value of the stoichiometric mixture.
+fo_system = mixutil.FuelOxidSystem(
+    fuel_mixture=fuel, oxid_mixture=air, added={}, products=["CO2", "H2O", "N2"]
+)
+mixfrac_stoi = fo_system.get_stoichiometric_mixture_fraction()
+print(f"Stoichiometric mixture fraction: {mixfrac_stoi}")
 
 ##################################################
 # Instantiate the opposed-flow flame model
@@ -249,6 +261,7 @@ diffusion_flame.set_solution_quality(gradient=0.1, curvature=0.3)
 
 # use the mixture averaged formulism to evaluate the mixture transport properties
 diffusion_flame.use_mixture_averaged_transport()
+# use the multi-component formulism to evaluate the mixture transport properties
 # diffusion_flame.use_multicomponent_transport()
 # do NOT include the thermal diffusion effect
 diffusion_flame.use_thermal_diffusion(mode=False)
@@ -299,8 +312,6 @@ line_styles = ["r-", "g-", "b-"]
 start_time = time.time()
 # loop over all cases
 for n, v in enumerate(inlet_velocity):
-    # calculate the representative strain rate
-    strain_rate[n] = 2.0 * v / gap
     # reset the inlet velocities
     fuel.velocity = v
     air.velocity = v
@@ -362,11 +373,38 @@ for n, v in enumerate(inlet_velocity):
     mesh = diffusion_flame.get_solution_variable_profile("distance")
     # get the temperature profile
     tempprofile = diffusion_flame.get_solution_variable_profile("temperature")
+    # get the axial velocity profile
+    velprofile = diffusion_flame.get_solution_variable_profile("axial_velocity")
     # get the mixture fraction profile
     mfprofile = diffusion_flame.get_solution_variable_profile("mixture_fraction")
     # save the temperature and the mixture fraction profiles for each case
-    temp_profiles[str(strain_rate[n])] = tempprofile
-    mf_profiles[str(strain_rate[n])] = mfprofile
+    temp_profiles[f"{strain_rate[n]:.2f}"] = tempprofile
+    mf_profiles[f"{strain_rate[n]:.2f}"] = mfprofile
+    # find the strain rate at the stoichiometric mixture fraction
+    i_stoi = np.abs(mfprofile - mixfrac_stoi).argmin()
+    if i_stoi is not None:
+        if i_stoi == 0:
+            im = i_stoi
+            ip = i_stoi + 1
+        elif i_stoi == solutionpoints - 1:
+            im = i_stoi - 1
+            ip = i_stoi
+        else:
+            im = i_stoi - 1
+            ip = i_stoi + 1
+
+        dx = mesh[ip] - mesh[im]
+        du = velprofile[ip] - velprofile[im]
+        strain_rate_mf = np.abs(du / dx)
+        strain_rate[n] = strain_rate_mf
+        print(f"Strain rate at stoichiometric mixture fraction: {strain_rate_mf}\n")
+    else:
+        strain_rate[n] = 2.0 * v / gap
+        print(
+            f"Strain rate at stoichiometric mixture fraction not found,"
+            f" using default: {strain_rate[n]}\n"
+        )
+
     ###############################################
     # Plot the opposed-flow flame solution profiles
     # =============================================

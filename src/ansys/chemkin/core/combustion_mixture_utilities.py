@@ -309,9 +309,9 @@ class FuelOxidSystem:
         """
         # check
         if self.beta_o is None:
-            self.beta_o = self.calculate_bilger_parameter(self.oxid_mixture)
+            self.beta_o = self.calculate_bilger_parameter(self.oxid_mixture.x)
         if self.beta_f is None:
-            self.beta_f = self.calculate_bilger_parameter(self.fuel_mixture)
+            self.beta_f = self.calculate_bilger_parameter(self.fuel_mixture.x)
 
         mixfrac_stoi = -self.beta_o / (self.beta_f - self.beta_o)
         return mixfrac_stoi
