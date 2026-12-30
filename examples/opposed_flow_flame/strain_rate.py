@@ -397,7 +397,10 @@ for n, v in enumerate(inlet_velocity):
         du = velprofile[ip] - velprofile[im]
         strain_rate_mf = np.abs(du / dx)
         strain_rate[n] = strain_rate_mf
-        print(f"Strain rate at stoichiometric mixture fraction: {strain_rate_mf}\n")
+        print(
+            f"Strain rate at stoichiometric mixture fraction: "
+            f"{strain_rate_mf:.4f} [1/sec]\n"
+        )
     else:
         strain_rate[n] = 2.0 * v / gap
         print(

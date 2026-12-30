@@ -26,6 +26,7 @@ from ctypes import c_int
 from typing import Union
 
 import numpy as np
+import numpy.typing as npt
 
 from ansys.chemkin.core.color import Color
 from ansys.chemkin.core.mixture import (
@@ -76,6 +77,7 @@ class FuelOxidSystem:
         # get mixture information
         # chemistry set
         self._chem_set = fuel_mixture._chem_set
+        self._transport_data = fuel_mixture._chem_set.verify_transport_data()
         # chemistry set index
         self._chemset_index = c_int(self._chem_set.chemid)
         self._kk = self._chem_set.kk  # number of gas species
@@ -153,6 +155,20 @@ class FuelOxidSystem:
         #
         self.beta_f: Union[float, None] = None
         self.beta_o: Union[float, None] = None
+        # identify the fuel species
+        self._numb_fuel_spec = 0
+        self._fuel_species = []
+        for k, m in enumerate(self.fuel_mixture.x):
+            if m > 1.0e-10:
+                self._fuel_species.append(k)
+        self._numb_fuel_spec = len(self._fuel_species)
+        # identify the oxidizer species
+        self._numb_oxid_spec = 0
+        self._oxid_species = []
+        for k, m in enumerate(self.oxid_mixture.x):
+            if m > 1.0e-10:
+                self._oxid_species.append(k)
+        self._numb_oxid_spec = len(self._oxid_species)
 
     def get_mole_frac_equivalence_ratio(self, equivalenceratio: float) -> np.ndarray:
         """Calculate the mole fractions of the fuel-oxidizer mixture.
@@ -338,3 +354,72 @@ class FuelOxidSystem:
         beta = self.calculate_bilger_parameter(mole_frac)
         mixfrac = (beta - self.beta_o) / (self.beta_f - self.beta_o)
         return mixfrac
+
+    def get_mixture_frac_diffusivity(
+        self,
+        pres: float = -1.0e0,
+        temp: float = -1.0e0,
+        mole_frac: npt.ndarray[np.double] | None = None,
+    ) -> float:
+        """Calculate the mixture fraction diffusivity for the given mixture composition.
+
+        Parameters
+        ----------
+        pres: float, optional. Default is the fuel mixture pressure.
+            Pressure of the mixture [dynes/cm2].
+        temp: float, optional. Default is the fuel mixture temperature.
+            Temperature of the mixture [K].
+        mole_frac: np.ndarray, optional. Default is the fuel mixture mole fractions.
+            Array of mole fractions for the mixture.
+
+        Returns
+        -------
+        diff: float
+            The mixture fraction diffusivity [cm2/sec].
+
+        """
+        # check transport data
+        if not self._transport_data:
+            msg = [Color.PURPLE, "Transport data not available.", Color.END]
+            log_error_message(msg)
+            exit()
+        # set up a temporary mixture object
+        this_mixture = Mixture(self._chem_set)
+        if mole_frac is None:
+            this_mixture.x = self.fuel_mixture.x
+        else:
+            # check mole fraction input
+            if len(mole_frac) != self._kk:
+                msg = [
+                    Color.PURPLE,
+                    "Incompatible mole fraction array length.",
+                    "\n",
+                    "The number of species should be",
+                    str(self._kk),
+                    Color.END,
+                ]
+                log_error_message(msg)
+                exit()
+            this_mixture.x = mole_frac
+        if temp < 2.0e2:
+            this_mixture.temperature = self.fuel_mixture.temperature
+        else:
+            this_mixture.temperature = temp
+        if pres < 0.0e0:
+            this_mixture.pressure = self.fuel_mixture.pressure
+        else:
+            this_mixture.pressure = pres
+        # get the mixture-average diffusion coefficients
+        diffusion_coeffs = this_mixture.mixture_diffusion_coeffs()
+        # compute the mixture fraction diffusivity from
+        # the molar weighted mixture-averaged diffusivities of
+        # the fuel mixture
+        sumdiff = 0.0e0
+        sumx = 0.0e0
+        for i in self._fuel_species:
+            diff = diffusion_coeffs[i]
+            sumdiff += self.fuel_mixture.x[i] * diff
+            sumx += self.fuel_mixture.x[i]
+        # clean up the temporary mixture object
+        del this_mixture
+        return sumdiff / sumx if sumx > 0.0e0 else 0.0e0
