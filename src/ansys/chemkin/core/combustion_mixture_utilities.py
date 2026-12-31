@@ -77,7 +77,6 @@ class FuelOxidSystem:
         # get mixture information
         # chemistry set
         self._chem_set = fuel_mixture._chem_set
-        self._transport_data = fuel_mixture._chem_set.verify_transport_data()
         # chemistry set index
         self._chemset_index = c_int(self._chem_set.chemid)
         self._kk = self._chem_set.kk  # number of gas species
@@ -170,7 +169,9 @@ class FuelOxidSystem:
                 self._oxid_species.append(k)
         self._numb_oxid_spec = len(self._oxid_species)
 
-    def get_mole_frac_equivalence_ratio(self, equivalenceratio: float) -> np.ndarray:
+    def get_mole_frac_equivalence_ratio(
+        self, equivalenceratio: float
+    ) -> npt.NDArray[np.double]:
         """Calculate the mole fractions of the fuel-oxidizer mixture.
 
         Parameters
@@ -219,7 +220,7 @@ class FuelOxidSystem:
             ]
             error_and_exit(msg)
 
-    def get_mole_frac_stoichiometric(self) -> np.ndarray:
+    def get_mole_frac_stoichiometric(self) -> npt.NDArray[np.double]:
         """Calculate the stoichiometric mole fractions of the fuel-oxidizer mixture.
 
         Returns
@@ -230,7 +231,7 @@ class FuelOxidSystem:
         """
         return self.get_mole_frac_equivalence_ratio(1.0e0)
 
-    def get_mole_frac_oxid_fuel_ratio(self, of_ratio: float) -> np.ndarray:
+    def get_mole_frac_oxid_fuel_ratio(self, of_ratio: float) -> npt.NDArray[np.double]:
         """Calculate the mole fractions of the fuel-oxidizer mixture given O/F ratio.
 
         Parameters
@@ -275,12 +276,12 @@ class FuelOxidSystem:
             ]
             error_and_exit(msg)
 
-    def calculate_bilger_parameter(self, mole_frac: np.ndarray) -> float:
+    def calculate_bilger_parameter(self, mole_frac: npt.NDArray[np.double]) -> float:
         """Calculate the Bilger's coupling functions of the mixture.
 
         Parameters
         ----------
-        mole_frac: np.ndarray
+        mole_frac: NDArray
             Array of mole fractions for the mixture.
 
         Returns
@@ -332,12 +333,12 @@ class FuelOxidSystem:
         mixfrac_stoi = -self.beta_o / (self.beta_f - self.beta_o)
         return mixfrac_stoi
 
-    def get_mixture_fraction(self, mole_frac: np.ndarray) -> float:
+    def get_mixture_fraction(self, mole_frac: npt.NDArray[np.double]) -> float:
         """Calculate the mixture fraction for the given mixture composition.
 
         Parameters
         ----------
-        mole_frac: np.ndarray
+        mole_frac: NDArray
             Array of mole fractions for the mixture.
 
         Returns
@@ -359,7 +360,7 @@ class FuelOxidSystem:
         self,
         pres: float = -1.0e0,
         temp: float = -1.0e0,
-        mole_frac: npt.ndarray[np.double] | None = None,
+        mole_frac: npt.NDArray[np.double] | None = None,
     ) -> float:
         """Calculate the mixture fraction diffusivity for the given mixture composition.
 
@@ -369,7 +370,7 @@ class FuelOxidSystem:
             Pressure of the mixture [dynes/cm2].
         temp: float, optional. Default is the fuel mixture temperature.
             Temperature of the mixture [K].
-        mole_frac: np.ndarray, optional. Default is the fuel mixture mole fractions.
+        mole_frac: NDArray, optional. Default is the fuel mixture mole fractions.
             Array of mole fractions for the mixture.
 
         Returns
@@ -379,7 +380,7 @@ class FuelOxidSystem:
 
         """
         # check transport data
-        if not self._transport_data:
+        if self.fuel_mixture.transport_data != 1:
             msg = [Color.PURPLE, "Transport data not available.", Color.END]
             log_error_message(msg)
             exit()
