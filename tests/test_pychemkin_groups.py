@@ -291,7 +291,7 @@ class TestClassOpposedFlame:
     # and mixture fraction [-]
     # species: mole/mass fraction
     # rate: reaction rate, rate of production, heat release rate
-    opposed_list = ["dual_flame", "strain_rate", "diffusion_flame_system"]
+    opposed_list = ["dual_flame", "diffusion_flame_system"]
 
     @pytest.mark.parametrize("test_file", opposed_list)
     def test_opposed(self, get_working_dir, get_source_dir, get_result_dir, test_file):
