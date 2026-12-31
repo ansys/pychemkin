@@ -1,0 +1,225 @@
+
+
+
+
+
+
+:class:`FuelOxidSystem`
+=======================
+
+
+.. py:class:: ansys.chemkin.core.combustion_mixture_utilities.FuelOxidSystem(fuel_mixture: ansys.chemkin.core.mixture.Mixture, oxid_mixture: ansys.chemkin.core.mixture.Mixture, added: dict[str, float], products: list[str])
+
+   A fuel-oxidizer system with optional additives.
+
+
+
+.. py:currentmodule:: FuelOxidSystem
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+   .. tab-item:: Methods
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~get_mole_frac_equivalence_ratio`
+            - Calculate the mole fractions of the fuel-oxidizer mixture.
+          * - :py:attr:`~get_mole_frac_stoichiometric`
+            - Calculate the stoichiometric mole fractions of the fuel-oxidizer mixture.
+          * - :py:attr:`~get_mole_frac_oxid_fuel_ratio`
+            - Calculate the mole fractions of the fuel-oxidizer mixture given O/F ratio.
+          * - :py:attr:`~calculate_bilger_parameter`
+            - Calculate the Bilger's coupling functions of the mixture.
+          * - :py:attr:`~get_stoichiometric_mixture_fraction`
+            - Calculate the stoichiometric mixture fraction for the fuel-oxidizer pair.
+          * - :py:attr:`~get_mixture_fraction`
+            - Calculate the mixture fraction for the given mixture composition.
+          * - :py:attr:`~get_mixture_frac_diffusivity`
+            - Calculate the mixture fraction diffusivity for the given mixture composition.
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~fuel_mixture`
+            - 
+          * - :py:attr:`~oxid_mixture`
+            - 
+          * - :py:attr:`~numb_prods`
+            - 
+          * - :py:attr:`~numb_added_spec`
+            - 
+          * - :py:attr:`~add_molefrac`
+            - 
+          * - :py:attr:`~sum_added`
+            - 
+          * - :py:attr:`~beta_f`
+            - 
+          * - :py:attr:`~beta_o`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.chemkin.core.combustion_mixture_utilities import FuelOxidSystem
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: fuel_mixture
+
+.. py:attribute:: oxid_mixture
+
+.. py:attribute:: numb_prods
+
+.. py:attribute:: numb_added_spec
+
+.. py:attribute:: add_molefrac
+
+.. py:attribute:: sum_added
+   :value: 0.0
+
+
+.. py:attribute:: beta_f
+   :type:  Union[float, None]
+   :value: None
+
+
+.. py:attribute:: beta_o
+   :type:  Union[float, None]
+   :value: None
+
+
+
+
+Method detail
+-------------
+
+.. py:method:: get_mole_frac_equivalence_ratio(equivalenceratio: float) -> numpy.typing.NDArray[numpy.double]
+
+   Calculate the mole fractions of the fuel-oxidizer mixture.
+
+   Parameters
+   ----------
+   equivalenceratio: float, optional
+       The equivalence ratio of the fuel-oxidizer mixture.
+
+   Returns
+   -------
+   mole_frac
+       Array of mole fractions for each species for given equivalence ratio.
+
+
+
+.. py:method:: get_mole_frac_stoichiometric() -> numpy.typing.NDArray[numpy.double]
+
+   Calculate the stoichiometric mole fractions of the fuel-oxidizer mixture.
+
+   Returns
+   -------
+   mole_frac
+       Array of stoichiometric mole fractions for each species.
+
+
+
+.. py:method:: get_mole_frac_oxid_fuel_ratio(of_ratio: float) -> numpy.typing.NDArray[numpy.double]
+
+   Calculate the mole fractions of the fuel-oxidizer mixture given O/F ratio.
+
+   Parameters
+   ----------
+   of_ratio: float
+       The oxidizer-fuel mass ratio.
+
+   Returns
+   -------
+   mole_frac
+       Array of mole fractions for each species for given oxidizer-fuel mass ratio.
+
+
+
+.. py:method:: calculate_bilger_parameter(mole_frac: numpy.typing.NDArray[numpy.double]) -> float
+
+   Calculate the Bilger's coupling functions of the mixture.
+
+   Parameters
+   ----------
+   mole_frac: NDArray
+       Array of mole fractions for the mixture.
+
+   Returns
+   -------
+   bilger_parameter: float
+       The Bilger parameter value for the mixture.
+
+
+
+.. py:method:: get_stoichiometric_mixture_fraction() -> float
+
+   Calculate the stoichiometric mixture fraction for the fuel-oxidizer pair.
+
+   Returns
+   -------
+   mixfrac_stoi: float
+       The stoichiometric mixture fraction.
+
+
+
+.. py:method:: get_mixture_fraction(mole_frac: numpy.typing.NDArray[numpy.double]) -> float
+
+   Calculate the mixture fraction for the given mixture composition.
+
+   Parameters
+   ----------
+   mole_frac: NDArray
+       Array of mole fractions for the mixture.
+
+   Returns
+   -------
+   mixfrac: float
+       The mixture fraction.
+
+
+
+.. py:method:: get_mixture_frac_diffusivity(pres: float = -1.0, temp: float = -1.0, mole_frac: numpy.typing.NDArray[numpy.double] | None = None) -> float
+
+   Calculate the mixture fraction diffusivity for the given mixture composition.
+
+   Parameters
+   ----------
+   pres: float, optional. Default is the fuel mixture pressure.
+       Pressure of the mixture [dynes/cm2].
+   temp: float, optional. Default is the fuel mixture temperature.
+       Temperature of the mixture [K].
+   mole_frac: NDArray, optional. Default is the fuel mixture mole fractions.
+       Array of mole fractions for the mixture.
+
+   Returns
+   -------
+   diff: float
+       The mixture fraction diffusivity [cm2/sec].
+
+
+
+
+
+
