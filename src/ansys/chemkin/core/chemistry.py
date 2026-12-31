@@ -742,10 +742,10 @@ class Chemistry(SurfaceChemistryMixin):
         self.set_file_names(chem, surf, therm, tran)
         # check surface mechanism
         if Path(self._surf_file).is_file():
-            self._index_surf = ctypes.c_int(1)
+            self._index_surf = c_int(1)
         # check transport data file
         if Path(self._tran_file).is_file():
-            self._index_tran = ctypes.c_int(1)
+            self._index_tran = c_int(1)
         # surface chemistry properties
         # number of surface materials
         self._num_materials = c_int(0)
@@ -906,7 +906,7 @@ class Chemistry(SurfaceChemistryMixin):
         self._invalidate_chemistry_cache()
         self._tran_file = filename
         if Path(self._tran_file).is_file():
-            self._index_tran = ctypes.c_int(1)
+            self._index_tran = c_int(1)
         else:
             self._index_tran = c_int(0)
             self._critical_file_not_found("transport data file", self._tran_file)
@@ -935,7 +935,7 @@ class Chemistry(SurfaceChemistryMixin):
                 Color.END,
             ]
             _log_warning_message(msg)
-            self._index_tran = ctypes.c_int(1)
+            self._index_tran = c_int(1)
         else:
             # send the confirmation message
             if self._index_tran.value == 1:
@@ -986,7 +986,7 @@ class Chemistry(SurfaceChemistryMixin):
         self._invalidate_chemistry_cache()
         self._surf_file = filename
         if Path(self._surf_file).is_file():
-            self._index_surf = ctypes.c_int(1)
+            self._index_surf = c_int(1)
         else:
             self._index_surf = c_int(0)
             self._critical_file_not_found("surface mechanism file", self._surf_file)
@@ -1022,9 +1022,9 @@ class Chemistry(SurfaceChemistryMixin):
         if len(surf) > 1:
             self._surf_file = surf
             if Path(self._surf_file).is_file():
-                self._index_surf = ctypes.c_int(1)
+                self._index_surf = c_int(1)
             else:
-                self._index_surf = ctypes.c_int(0)
+                self._index_surf = c_int(0)
                 self._critical_file_not_found("surface mechanism file", self._surf_file)
         else:
             self._surf_file = "surf.inp"
@@ -1036,7 +1036,7 @@ class Chemistry(SurfaceChemistryMixin):
         if len(tran) > 1:
             self._tran_file = tran
             if Path(self._tran_file).is_file():
-                self._index_tran = ctypes.c_int(1)
+                self._index_tran = c_int(1)
             else:
                 self._index_tran = c_int(0)
                 self._critical_file_not_found("transport data file", self._tran_file)
